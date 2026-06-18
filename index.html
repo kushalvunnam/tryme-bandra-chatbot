@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tryme Bandra - Grocery Chatbot & Chat Automation Platform</title>
+    <meta name="description" content="Simulated WhatsApp grocery chatbot ordering interface and live-agent customer automation dashboard for Tryme Bandra.">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css?v=1.2">
+    <!-- Chart.js for Admin Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- ========================================== -->
+        <!-- LEFT: WHATSAPP MOBILE PHONE SIMULATOR      -->
+        <!-- ========================================== -->
+        <aside class="simulator-column">
+            
+            <div class="phone-mockup">
+                <!-- Phone Top Bar Notch / Dynamic Island -->
+                <div class="phone-notch"></div>
+                
+                <!-- Phone Carrier/Wifi/Battery Status Bar -->
+                <div class="phone-status-bar">
+                    <span id="phone-time">12:30</span>
+                    <div class="phone-status-icons">
+                        <i class="fas fa-signal"></i>
+                        <i class="fas fa-wifi"></i>
+                        <i class="fas fa-battery-three-quarters"></i>
+                    </div>
+                </div>
+
+                <!-- WhatsApp App Interface -->
+                <div class="whatsapp-app">
+                    
+                    <!-- WhatsApp Header Banner -->
+                    <div class="whatsapp-header">
+                        <div class="whatsapp-back-btn">
+                            <i class="fas fa-arrow-left"></i>
+                        </div>
+                        <div class="whatsapp-avatar" id="whatsapp-avatar">
+                            <i class="fas fa-robot"></i>
+                            <span class="whatsapp-status-dot"></span>
+                        </div>
+                        <div class="whatsapp-info">
+                            <div class="whatsapp-title">Tryme Bandra Bot</div>
+                            <div class="whatsapp-subtitle" id="whatsapp-subtitle">online</div>
+                        </div>
+                        <div class="whatsapp-header-icons">
+                            <div class="badge-container" id="phone-cart-btn" style="cursor: pointer; margin-right: 14px; position: relative; display: inline-block;">
+                                <i class="fas fa-shopping-cart" style="font-size:15px;"></i>
+                                <span class="icon-badge" id="phone-cart-badge" style="display:none; top:-8px; right:-8px; background:var(--brand-primary-light); width:14px; height:14px; font-size:8px; line-height: 14px; border-radius: 50%; text-align: center;">0</span>
+                            </div>
+                            <i class="fas fa-video" style="cursor:pointer; margin-right:12px;"></i>
+                            <i class="fas fa-phone" style="cursor:pointer; margin-right:12px;"></i>
+                            <i class="fas fa-ellipsis-v" style="cursor:pointer;"></i>
+                        </div>
+                    </div>
+
+                    <!-- WhatsApp Cart Drawer (Simulated) -->
+                    <div class="whatsapp-cart-drawer" id="whatsapp-cart-drawer" style="display: none;">
+                        <div class="cart-drawer-header">
+                            <span><i class="fas fa-shopping-cart"></i> Shopping Cart</span>
+                            <i class="fas fa-times" id="cart-drawer-close" style="cursor: pointer; padding: 4px;"></i>
+                        </div>
+                        <div class="cart-drawer-items" id="cart-drawer-items-list">
+                            <!-- Items go here -->
+                        </div>
+                        <div class="cart-drawer-footer">
+                            <div class="cart-drawer-total">Total: ₹<span id="cart-drawer-total-val">0</span></div>
+                            <button class="chat-checkout-submit" id="cart-drawer-checkout-btn">Proceed to Checkout</button>
+                        </div>
+                    </div>
+
+                    <!-- WhatsApp Push Notification Alert (Simulated) -->
+                    <div class="whatsapp-notification" id="whatsapp-notification" style="display: none;">
+                        <div class="whatsapp-notification-body">
+                            <div class="whatsapp-notification-title">Order Shipped!</div>
+                            <div id="notification-body-text">Your order ORD-12984 is out for delivery.</div>
+                        </div>
+                        <div class="whatsapp-notification-close">
+                            <i class="fas fa-times"></i>
+                        </div>
+                    </div>
+
+                    <!-- Chat Bubble Area (Scrollable) -->
+                    <main class="chat-window" id="chat-window">
+                        <!-- Instantiated dynamically in app.js -->
+                    </main>
+
+                    <!-- WhatsApp Quick Reply Chip Buttons -->
+                    <div class="quick-replies-container" id="quick-replies">
+                        <!-- Chip elements loaded dynamically -->
+                    </div>
+
+                    <!-- WhatsApp Message Input Bar -->
+                    <div class="chat-input-bar">
+                        <i class="far fa-smile chat-input-icon"></i>
+                        <i class="fas fa-paperclip chat-input-icon"></i>
+                        <div class="chat-input-container">
+                            <input type="text" id="chat-input" class="chat-input-field" placeholder="Type a message...">
+                        </div>
+                        <button type="button" id="chat-send-btn" class="chat-send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ========================================== -->
+        <!-- RIGHT: TRYME BANDRA ADMIN CONTROL PANEL     -->
+        <!-- ========================================== -->
+        <main class="admin-column">
+            
+            <!-- Side Navigation Menu -->
+            <nav class="admin-sidebar">
+                <div class="admin-sidebar-top">
+                    <div class="admin-logo">
+                        <i class="fas fa-shopping-basket"></i>
+                        <span>Tryme Admin</span>
+                    </div>
+                    <div class="admin-nav">
+                        <a href="#" class="nav-item active" data-tab="tab-dashboard">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="#" class="nav-item" data-tab="tab-chat">
+                            <i class="fas fa-comments"></i>
+                            <span>Live Chat</span>
+                            <span class="status-pulse hide" id="admin-agent-alert" style="margin-left:auto; width:10px; height:10px; background:var(--color-warning);"></span>
+                        </a>
+                        <a href="#" class="nav-item" data-tab="tab-catalog">
+                            <i class="fas fa-boxes"></i>
+                            <span>Catalog Manager</span>
+                        </a>
+                        <a href="#" class="nav-item" data-tab="tab-orders">
+                            <i class="fas fa-shipping-fast"></i>
+                            <span>Order Orders</span>
+                        </a>
+                        <a href="#" class="nav-item" data-tab="tab-leads">
+                            <i class="fas fa-address-book"></i>
+                            <span>CRM Leads</span>
+                        </a>
+                        <a href="#" class="nav-item" data-tab="tab-notifications">
+                            <i class="fas fa-history"></i>
+                            <span>Notification Logs</span>
+                        </a>
+                        <a href="#" class="nav-item" data-tab="tab-settings">
+                            <i class="fas fa-sliders-h"></i>
+                            <span>Bot Automation</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="admin-sidebar-footer">
+                    <div class="admin-user-avatar">AD</div>
+                    <div class="admin-user-info">
+                        <div class="admin-user-name">Admin Console</div>
+                        <div class="admin-user-role">Super Administrator</div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Dashboard Content Panels -->
+            <section class="admin-workspace">
+                
+                <!-- Workspace Header Toolbar -->
+                <header class="admin-top-bar">
+                    <h1 class="admin-top-bar-title">Control Workspace</h1>
+                    <div class="admin-top-bar-actions">
+                        <div class="system-status">
+                            <span class="status-pulse"></span>
+                            <span>Ecosystem Sync: Active</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Scrollable Content Screen -->
+                <div class="admin-content-pane">
+
+                    <!-- TAB 1: ANALYTICS OVERVIEW -->
+                    <div class="tab-pane active" id="tab-dashboard">
+                        <!-- Metrics Grid -->
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div class="metric-info">
+                                    <span class="metric-label">Gross Sales</span>
+                                    <span class="metric-value" id="stat-sales">₹0</span>
+                                    <span class="metric-subtext"><i class="fas fa-arrow-up"></i> +12.4% this week</span>
+                                </div>
+                                <div class="metric-icon-wrapper">
+                                    <i class="fas fa-coins"></i>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-info">
+                                    <span class="metric-label">Total Orders</span>
+                                    <span class="metric-value" id="stat-orders">0</span>
+                                    <span class="metric-subtext"><i class="fas fa-arrow-up"></i> +8.1% vs average</span>
+                                </div>
+                                <div class="metric-icon-wrapper">
+                                    <i class="fas fa-shopping-bag"></i>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-info">
+                                    <span class="metric-label">CRM Leads Captured</span>
+                                    <span class="metric-value" id="stat-leads">0</span>
+                                    <span class="metric-subtext"><i class="fas fa-arrow-up"></i> +18% growth</span>
+                                </div>
+                                <div class="metric-icon-wrapper">
+                                    <i class="fas fa-user-friends"></i>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-info">
+                                    <span class="metric-label">Bot Success Rate</span>
+                                    <span class="metric-value" id="stat-accuracy">94.2%</span>
+                                    <span class="metric-subtext"><i class="fas fa-shield-alt"></i> Automated resolves</span>
+                                </div>
+                                <div class="metric-icon-wrapper">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Scenario Tour Guide -->
+                        <div class="metric-card" style="grid-column: span 2; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; background: linear-gradient(135deg, hsl(223, 47%, 14%), hsl(223, 47%, 9%)); border: 1px solid rgba(76, 175, 80, 0.25); width: 100%; margin-bottom: 32px; box-shadow: var(--card-shadow);">
+                            <div style="display:flex; justify-content:space-between; width:100%; align-items:center; border-bottom: 1px solid var(--glass-border); padding-bottom: 8px;">
+                                <h3 style="font-family:'Outfit', sans-serif; font-size:15px; font-weight:700; color:var(--brand-primary-light); display:flex; align-items:center; gap:8px; margin: 0;">
+                                    <i class="fas fa-tasks"></i> Tryme Interactive Scenarios Checklist
+                                </h3>
+                                <span style="font-size:10px; background:rgba(255,255,255,0.06); padding:4px 8px; border-radius:12px; font-weight:600;" id="scenarios-progress">0/6 Completed</span>
+                            </div>
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; width:100%; font-size:12px;">
+                                <div class="scenario-item" id="scen-register" style="display:flex; gap:8px; align-items:flex-start; opacity:0.85;">
+                                    <i class="far fa-circle" style="color:var(--text-muted); margin-top:2px;"></i>
+                                    <div>
+                                        <strong>1. Register Customer</strong>
+                                        <div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Type name and phone number in WhatsApp.</div>
+                                    </div>
+                                </div>
+                                <div class="scenario-item" id="scen-order" style="display:flex; gap:8px; align-items:flex-start; opacity:0.85;">
+                                    <i class="far fa-circle" style="color:var(--text-muted); margin-top:2px;"></i>
+                                    <div>
+                                        <strong>2. Order Groceries</strong>
+                                        <div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Browse/search items, add to cart & checkout.</div>
+                                    </div>
+                                </div>
+                                <div class="scenario-item" id="scen-status" style="display:flex; gap:8px; align-items:flex-start; opacity:0.85;">
+                                    <i class="far fa-circle" style="color:var(--text-muted); margin-top:2px;"></i>
+                                    <div>
+                                        <strong>3. Update Status</strong>
+                                        <div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Change order status in dashboard, watch notify.</div>
+                                    </div>
+                                </div>
+                                <div class="scenario-item" id="scen-takeover" style="display:flex; gap:8px; align-items:flex-start; opacity:0.85;">
+                                    <i class="far fa-circle" style="color:var(--text-muted); margin-top:2px;"></i>
+                                    <div>
+                                        <strong>4. Live Takeover</strong>
+                                        <div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Ask for agent, takeover, type response.</div>
+                                    </div>
+                                </div>
+                                <div class="scenario-item" id="scen-sync" style="display:flex; gap:8px; align-items:flex-start; opacity:0.85;">
+                                    <i class="far fa-circle" style="color:var(--text-muted); margin-top:2px;"></i>
+                                    <div>
+                                        <strong>5. Sync Inventory</strong>
+                                        <div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Click "Sync Inventory" for catalog animations.</div>
+                                    </div>
+                                </div>
+                                <div class="scenario-item" id="scen-edit" style="display:flex; gap:8px; align-items:flex-start; opacity:0.85;">
+                                    <i class="far fa-circle" style="color:var(--text-muted); margin-top:2px;"></i>
+                                    <div>
+                                        <strong>6. Edit / Add Product</strong>
+                                        <div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Edit price/stock in Catalog and search in bot.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Graphical Charts Section -->
+                        <div class="charts-grid">
+                            <div class="chart-card">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">Revenue Sales Trend (₹)</h3>
+                                    <span class="metric-subtext"><i class="fas fa-circle"></i> Live updates active</span>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-sales"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-card">
+                                <div class="chart-header">
+                                    <h3 class="chart-title">Bot vs Agent Handoffs</h3>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-resolutions"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: LIVE AGENT CHAT TAKEOVER -->
+                    <div class="tab-pane" id="tab-chat">
+                        <div class="live-chat-panel">
+                            <!-- Left: Conversation User Sessions List -->
+                            <div class="chat-list-pane">
+                                <div class="chat-list-header">
+                                    <span>Active Customers</span>
+                                    <i class="fas fa-filter text-muted"></i>
+                                </div>
+                                <div class="chat-list-scroll" id="admin-chat-list">
+                                    <!-- Populated dynamically by app.js -->
+                                </div>
+                            </div>
+                            <!-- Right: Selected Conversation Workspace -->
+                            <div class="conversation-pane">
+                                <div class="conversation-header">
+                                    <div class="convo-header-user">
+                                        <div class="convo-user-name" id="admin-convo-header-name">Select a conversation</div>
+                                        <div class="convo-user-meta" id="admin-convo-header-meta">Select an active user chat to begin</div>
+                                    </div>
+                                    <div class="convo-actions">
+                                        <button class="takeover-btn takeover-inactive" id="takeover-btn">
+                                            <i class="fas fa-user-shield"></i> Take Over Chat
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Message History -->
+                                <div class="convo-history-container" id="admin-convo-history">
+                                    <!-- Synchronized dynamically -->
+                                    <div class="convo-msg convo-msg-system">No active conversation loaded. Click a customer on the left to start agent interface.</div>
+                                </div>
+                                <!-- Agent Message Send Toolbar -->
+                                <div class="convo-input-panel">
+                                    <input type="text" id="admin-convo-input" class="convo-input" placeholder="Click 'Take Over Chat' to type responses..." disabled>
+                                    <button class="convo-send-btn" id="admin-convo-send-btn" disabled>Send Message</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: PRODUCT CATALOG MANAGEMENT -->
+                    <div class="tab-pane" id="tab-catalog">
+                        <div class="catalog-toolbar">
+                            <div class="catalog-search-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="catalog-search" class="catalog-search-input" placeholder="Search 10,000+ SKUs (e.g. Tomato, Butter)...">
+                            </div>
+                            <div class="catalog-actions-right">
+                                <button class="admin-btn admin-btn-primary" id="add-product-btn">
+                                    <i class="fas fa-plus"></i> Add Product
+                                </button>
+                                <button class="admin-btn" id="sync-inventory-btn">
+                                    <i class="fas fa-sync-alt"></i> Sync Inventory
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>SKU ID</th>
+                                        <th>Product Name</th>
+                                        <th>Category</th>
+                                        <th>Unit Price</th>
+                                        <th>Stock Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="catalog-table-body">
+                                    <!-- Paginated database data goes here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-footer">
+                            <div class="pagination-info">
+                                Showing page <span id="catalog-page-num">1</span> of 1,020. Total products: <span id="catalog-total-items">10,220</span>
+                            </div>
+                            <div class="pagination-controls">
+                                <button class="admin-btn" id="catalog-prev-btn"><i class="fas fa-chevron-left"></i> Previous</button>
+                                <button class="admin-btn" id="catalog-next-btn">Next <i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: ORDER ORDERS MANAGEMENT -->
+                    <div class="tab-pane" id="tab-orders">
+                        <div class="table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Items Description</th>
+                                        <th>Total cost</th>
+                                        <th>Placed Date</th>
+                                        <th>Order Status</th>
+                                        <th>Invoice</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table-body">
+                                    <!-- List of orders here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: CRM CUSTOMER LEADS -->
+                    <div class="tab-pane" id="tab-leads">
+                        <div style="font-size:12px; background:rgba(255,255,255,0.02); padding:12px 16px; border-radius:10px; margin-bottom:16px; border:1px dashed var(--glass-border); display:flex; align-items:center; gap:8px;">
+                            <i class="fas fa-info-circle" style="color:var(--color-info);"></i>
+                            <span>Tip: Click on any lead row to view their full customer profile, conversation logs, and order history.</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Lead Name</th>
+                                        <th>Phone Number</th>
+                                        <th>Email Address</th>
+                                        <th>Captured Date</th>
+                                        <th>Lead Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leads-table-body">
+                                    <!-- Captured user details go here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 6: NOTIFICATION AUDIT TRAIL LOGS -->
+                    <div class="tab-pane" id="tab-notifications">
+                        <div style="font-size:12px; background:rgba(255,255,255,0.02); padding:12px 16px; border-radius:10px; margin-bottom:16px; border:1px dashed var(--glass-border); display:flex; align-items:center; gap:8px;">
+                            <i class="fas fa-info-circle" style="color:var(--color-info);"></i>
+                            <span>Unified audit trail of all automated WhatsApp push alerts and order status notifications dispatched to customers.</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Log Time</th>
+                                        <th>Recipient</th>
+                                        <th>Notification Type</th>
+                                        <th>Message Body</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="notifications-table-body">
+                                    <tr>
+                                        <td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">No notifications sent yet. Change order statuses in "Order Orders" or place orders in checkout to generate logs.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 7: BOT AUTOMATION SETTINGS -->
+                    <div class="tab-pane" id="tab-settings">
+                        <div class="settings-grid">
+                            <div class="settings-card">
+                                <h3 class="settings-card-title">
+                                    <i class="fas fa-robot"></i> General Automation
+                                </h3>
+                                <div class="form-group">
+                                    <label class="form-label">Welcome Message greeting</label>
+                                    <textarea id="settings-welcome-msg" class="form-input" style="height:120px; resize:vertical;"></textarea>
+                                </div>
+                                <button class="admin-btn admin-btn-primary" id="settings-save-btn">Save Changes</button>
+                            </div>
+                            <div class="settings-card">
+                                <h3 class="settings-card-title">
+                                    <i class="fas fa-question-circle"></i> FAQ Configurations
+                                </h3>
+                                <div id="settings-faqs-container">
+                                    <!-- Editable FAQ rows -->
+                                </div>
+                            </div>
+                            <div class="settings-card" style="grid-column: span 2;">
+                                <h3 class="settings-card-title">
+                                    <i class="fab fa-whatsapp" style="color:var(--brand-primary-light);"></i> WhatsApp SMS Gateway Integration
+                                </h3>
+                                <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+                                    Configure a real WhatsApp gateway to dispatch SMS alerts to buyers when they register, checkout, or when order status changes.
+                                </div>
+                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+                                    <div class="form-group">
+                                        <label class="form-label">Gateway Provider</label>
+                                        <select id="settings-gateway-provider" class="form-input">
+                                            <option value="disabled">Disabled (Simulated Only)</option>
+                                            <option value="wa-chat">WhatsApp Click-to-Chat Redirect</option>
+                                            <option value="callmebot">CallMeBot Free API (Actual SMS)</option>
+                                            <option value="twilio">Twilio WhatsApp Business API</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" id="gateway-phone-group">
+                                        <label class="form-label">Test Phone Number (with country code, e.g. 919820088776)</label>
+                                        <input type="text" id="settings-gateway-test-phone" class="form-input" placeholder="e.g. 919820088776">
+                                    </div>
+                                </div>
+                                
+                                <!-- Credentials sub-panels -->
+                                <div id="gateway-callmebot-panel" style="display:none; margin-top:14px; padding:12px; background:rgba(255,255,255,0.02); border:1px solid var(--glass-border); border-radius:8px;">
+                                    <div style="font-size:11.5px; margin-bottom:10px; color:var(--color-info);">
+                                        <strong>To set up CallMeBot (Free):</strong> Add <code>+34 644 97 54 28</code> to your phone's contacts. Send a WhatsApp message <code>I allow callmebot to send me messages</code>. You will receive an API key back.
+                                    </div>
+                                    <div class="form-group" style="margin:0;">
+                                        <label class="form-label">CallMeBot API Key</label>
+                                        <input type="text" id="settings-callmebot-apikey" class="form-input" placeholder="Enter CallMeBot API Key">
+                                    </div>
+                                </div>
+                                
+                                <div id="gateway-twilio-panel" style="display:none; margin-top:14px; padding:12px; background:rgba(255,255,255,0.02); border:1px solid var(--glass-border); border-radius:8px;">
+                                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                        <div class="form-group">
+                                            <label class="form-label">Twilio Account SID</label>
+                                            <input type="text" id="settings-twilio-sid" class="form-input" placeholder="ACxxxxxxxxxxxxxxxx">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Twilio Auth Token</label>
+                                            <input type="password" id="settings-twilio-token" class="form-input" placeholder="Auth Token">
+                                        </div>
+                                    </div>
+                                    <div class="form-group" style="margin:8px 0 0 0;">
+                                        <label class="form-label">Twilio WhatsApp Sender Number (e.g. +14155238886)</label>
+                                        <input type="text" id="settings-twilio-sender" class="form-input" placeholder="e.g. +14155238886">
+                                    </div>
+                                </div>
+                                
+                                <div style="display:flex; gap:12px; margin-top:16px;">
+                                    <button class="admin-btn admin-btn-primary" id="gateway-save-btn">Save Gateway Configuration</button>
+                                    <button class="admin-btn" id="gateway-test-btn" style="color:var(--brand-primary-light); border-color:var(--brand-primary-light);">
+                                        <i class="fab fa-whatsapp"></i> Send Test Message
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+        </main>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- EDIT / ADD PRODUCT MODAL (POPUP)           -->
+    <!-- ========================================== -->
+    <div class="modal-overlay" id="edit-product-modal">
+        <div class="admin-modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-product-title">Edit Catalog Product</h3>
+                <span class="modal-close"><i class="fas fa-times"></i></span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-sku">
+                <div class="form-group">
+                    <label class="form-label">Product SKU Code</label>
+                    <input type="text" id="edit-sku-display" class="form-input" value="SKU-CODE">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" id="edit-name" class="form-input">
+                </div>
+                <div class="form-group" id="edit-category-group" style="display:none;">
+                    <label class="form-label">Category</label>
+                    <select id="edit-category" class="form-input">
+                        <option value="Fruits & Vegetables">Fruits & Vegetables</option>
+                        <option value="Dairy & Eggs">Dairy & Eggs</option>
+                        <option value="Bakery & Bread">Bakery & Bread</option>
+                        <option value="Pantry Staples">Pantry Staples</option>
+                        <option value="Snacks & Sweets">Snacks & Sweets</option>
+                        <option value="Beverages">Beverages</option>
+                        <option value="Household & Personal Care">Household & Personal Care</option>
+                    </select>
+                </div>
+                <div class="form-group" id="edit-unit-group" style="display:none;">
+                    <label class="form-label">Unit (e.g. 500g, 1L, 1 pack)</label>
+                    <input type="text" id="edit-unit" class="form-input" value="500g">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Unit Price (₹)</label>
+                    <input type="number" id="edit-price" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Inventory Level</label>
+                    <input type="number" id="edit-stock" class="form-input">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="admin-btn" id="modal-cancel-btn">Cancel</button>
+                <button class="admin-btn admin-btn-primary" id="modal-save-btn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- CRM CUSTOMER PROFILE MODAL (POPUP)         -->
+    <!-- ========================================== -->
+    <div class="modal-overlay" id="crm-profile-modal">
+        <div class="admin-modal" style="width: 500px; max-width: 95%;">
+            <div class="modal-header">
+                <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;"><i class="fas fa-id-card text-success"></i> Customer CRM Profile</h3>
+                <span class="modal-close" id="crm-profile-close-span"><i class="fas fa-times"></i></span>
+            </div>
+            <div class="modal-body" id="crm-profile-modal-body" style="font-size:13px; line-height:1.6; color:var(--text-primary); padding:24px;">
+                <!-- Loaded dynamically in app.js -->
+            </div>
+            <div class="modal-footer">
+                <button class="admin-btn" id="crm-profile-close-btn">Close Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="catalog.js?v=1.2"></script>
+    <script src="app.js?v=1.2"></script>
+
+    <script>
+        // Update Phone Live Clock
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById("phone-time").textContent = timeStr;
+        }
+        updateClock();
+        setInterval(updateClock, 60000);
+    </script>
+</body>
+</html>
